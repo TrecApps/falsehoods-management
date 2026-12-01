@@ -45,3 +45,5 @@ bin/
 applicationinsights.log
 
 **/node_modules/**/*
+
+trecauth-helper-files/**/*

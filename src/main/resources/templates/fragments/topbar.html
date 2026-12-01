@@ -163,6 +163,9 @@
             resetPopupBackground();
         }
 
+        // KIRO-ACCOUNT: Declare a function that takes in an Account Object, updates certain elements,
+        // and sets a variable to the id of the account so that the "Account-Auth" header is set.
+
 
 
         document.addEventListener('DOMContentLoaded', (event) => {
@@ -308,10 +311,13 @@
             class="profile-section"
             onclick="toggleProfilePanel(event, false)"
         >
+        <!-- KIRO-ACCOUNT: When the User switches their account, update the profile-pic img to that of the new account (the final path section is a UUID);
+                Also, update the profile-name text to that of the new account, can be looked up via the JS list variable 
+        -->
             <div class="profile-img">
-                <img th:src="${profilePic}">
+                <img id="profile-pic" th:src="${profilePic}">
             </div>
-            <div class="profile-name" th:text="${list.mainAccount.getDisplayName}">
+            <div class="profile-name" id="profile-name" th:text="${list.mainAccount.getDisplayName}">
 
             </div>
         </div>
@@ -329,6 +335,11 @@
                 >
                     <p>Set Style</p>
                 </div>
+                <!--
+                    KIRO-ACCOUNT: Add Option here - create a popup that displays the available owned accounts. The popup should 
+                    intercept any Account outputed by the popup and call a function that Switches the current account be the selected account,
+
+                -->
                 <hr>
                 <div
                         th:class="${elementItemSetting} + ' element-item'"
@@ -337,6 +348,7 @@
                     <p>Logout</p>
                 </div>
             </div>
+            
         </div>
 
         <a th:if="${list == null}"
@@ -420,6 +432,10 @@
 
         </div>
     </div>
+
+    <!--
+        KIRO-ACCOUNT: Declare popup here, shows list of owned accounts, content should output the Account Object
+    -->
 
     <script th:inline="javascript">
         const brandOnButton = document.getElementById("set-search-on");
