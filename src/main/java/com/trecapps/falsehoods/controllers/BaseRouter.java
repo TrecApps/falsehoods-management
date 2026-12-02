@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.annotation.Nullable;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.web.reactive.function.server.ServerRequest;
@@ -84,9 +85,24 @@ public class BaseRouter {
     /**
      * Adds the active Account's id ("accountId") and the Accounts the user may switch between ("ownedAccounts")
      */
-    void prepAccounts(Map<String, Object> dataMap, AccountList list){
+    void prepAccounts(Map<String, Object> dataMap, AccountList list, @Nullable String accountId){
         Account current = list == null ? null : list.getCurrentAccount();
-        dataMap.put("accountId", current == null || current.getId() == null ? null : current.getId().toString());
+        boolean accountSet = false;
+        if(accountId != null){
+            for(Account a: list.getBrandAccounts()){
+                AccountType accountType = a.getType();
+                if(!(AccountType.BRAND.equals(accountType) || AccountType.USER.equals(accountType)))
+                    continue;
+
+                if(accountId.equals(a.getId().toString())){
+                    dataMap.put("accountId", accountId);
+                    accountSet = true;
+                    break;
+                }
+            }
+        }
+        if(!accountSet)
+            dataMap.put("accountId", current == null || current.getId() == null ? null : current.getId().toString());
 
         List<Account> owned = new ArrayList<>();
         if(list != null){

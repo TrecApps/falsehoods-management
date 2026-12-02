@@ -9,6 +9,7 @@ import com.trecapps.falsehoods.services.WelcomeService;
 import com.trecauth.common.model.AccountList;
 import com.trecauth.common.model.TrecauthAuthentication;
 import com.trecauth.common.model.UserAccount;
+import jakarta.annotation.Nullable;
 import lombok.Data;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,10 +23,7 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import reactor.core.publisher.Mono;
 
 import java.math.BigInteger;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Component
 public class BrandsRouter extends BaseRouter{
@@ -63,7 +61,7 @@ public class BrandsRouter extends BaseRouter{
     }
 
     @SneakyThrows
-    Map<String, Object> getDataMap(FrontendData<?> data){
+    Map<String, Object> getDataMap(FrontendData<?> data, @Nullable String accountId){
         Map<String, Object> dataMap = new HashMap<>();
         AccountList list = data.getAccountList();
         dataMap.put("list", list);
@@ -83,7 +81,7 @@ public class BrandsRouter extends BaseRouter{
             dataMap.put("credibility", BigInteger.ZERO);
         }
 
-        prepAccounts(dataMap, list);
+        prepAccounts(dataMap, list, accountId);
 
         prepStyles(dataMap, list);
         return dataMap;
@@ -128,7 +126,8 @@ public class BrandsRouter extends BaseRouter{
 
 
         return thData.flatMap((FrontendData<BrandComplete> data) -> {
-            Map<String, Object> dataMap = getDataMap(data);
+            Optional<String> optionalAccount = request.queryParam("accountId");
+            Map<String, Object> dataMap = getDataMap(data, optionalAccount.orElse(null));
 
             BrandComplete complete = data.getData();
 
@@ -164,7 +163,8 @@ public class BrandsRouter extends BaseRouter{
         });
 
         return thData.flatMap((FrontendData<BrandComplete> data) -> {
-            Map<String, Object> dataMap = getDataMap(data);
+            Optional<String> optionalAccount = request.queryParam("accountId");
+            Map<String, Object> dataMap = getDataMap(data, optionalAccount.orElse(null));
 
             BrandComplete complete = data.getData();
 
@@ -230,7 +230,8 @@ public class BrandsRouter extends BaseRouter{
         });
 
         return thData.flatMap((FrontendData<FalsehoodsFCountCombo> data) -> {
-            Map<String, Object> dataMap = getDataMap(data);
+            Optional<String> optionalAccount = request.queryParam("accountId");
+            Map<String, Object> dataMap = getDataMap(data, optionalAccount.orElse(null));
 
             FalsehoodsFCountCombo combo = data.getData();
 
@@ -269,8 +270,8 @@ public class BrandsRouter extends BaseRouter{
         });
 
         return thData.flatMap((FrontendData<List<WelcomeService.Guideline>> data) -> {
-
-            Map<String, Object> dataMap = getDataMap(data);
+            Optional<String> optionalAccount = request.queryParam("accountId");
+            Map<String, Object> dataMap = getDataMap(data, optionalAccount.orElse(null));
 
             dataMap.put("guidelines", data.getData());
 

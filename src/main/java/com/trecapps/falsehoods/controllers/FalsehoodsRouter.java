@@ -7,6 +7,7 @@ import com.trecapps.falsehoods.services.FalsehoodSearchService;
 import com.trecauth.common.model.AccountList;
 import com.trecauth.common.model.TrecauthAuthentication;
 import com.trecauth.common.model.UserAccount;
+import jakarta.annotation.Nullable;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -57,7 +58,7 @@ public class FalsehoodsRouter extends BaseRouter{
     }
 
     @SneakyThrows
-    Map<String, Object> getDataMap(FrontendData<?> data){
+    Map<String, Object> getDataMap(FrontendData<?> data, @Nullable String accountId){
         Map<String, Object> dataMap = new HashMap<>();
         AccountList list = data.getAccountList();
         UserAccount userAccount = list == null ? null : list.getMainUserAccount();
@@ -74,7 +75,7 @@ public class FalsehoodsRouter extends BaseRouter{
             dataMap.put("profilePic", profilePic);
         }
 
-        prepAccounts(dataMap, list);
+        prepAccounts(dataMap, list, accountId);
 
         prepStyles(dataMap, list);
         return dataMap;
@@ -84,7 +85,8 @@ public class FalsehoodsRouter extends BaseRouter{
         Mono<FrontendData<Object>> thData = this.prepareData();
 
         return thData.flatMap((FrontendData<Object> data) -> {
-            Map<String, Object> dataMap = getDataMap(data);
+            Optional<String> optionalAccount = request.queryParam("accountId");
+            Map<String, Object> dataMap = getDataMap(data, optionalAccount.orElse(null));
             dataMap.put("currentURI", request.uri().getPath());
             return ServerResponse.ok().render("falsehood-search", dataMap);
         });
@@ -104,7 +106,8 @@ public class FalsehoodsRouter extends BaseRouter{
                 ).build();
             }
 
-            Map<String, Object> dataMap = getDataMap(data);
+            Optional<String> optionalAccount = request.queryParam("accountId");
+            Map<String, Object> dataMap = getDataMap(data, optionalAccount.orElse(null));
             dataMap.put("currentURI", request.uri().getPath());
             return ServerResponse.ok().render("falsehood-submit", dataMap);
         });
@@ -177,7 +180,8 @@ public class FalsehoodsRouter extends BaseRouter{
         });
 
         return thData.flatMap((FrontendData<FalsehoodFull> data) -> {
-            Map<String, Object> dataMap = getDataMap(data);
+            Optional<String> optionalAccount = request.queryParam("accountId");
+            Map<String, Object> dataMap = getDataMap(data, optionalAccount.orElse(null));
 
             dataMap.put("currentURI", request.uri().getPath());
 
