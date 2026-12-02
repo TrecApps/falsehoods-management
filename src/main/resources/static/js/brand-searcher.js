@@ -71,6 +71,7 @@ function initBrandSearcher(brandSearcherId) {
 
         fetch(url, {
             method: "GET",
+            headers: accountHeaders()
         }).then(async (response) => {
             if(response.status != 200) throw ""
 

@@ -163,8 +163,66 @@
             resetPopupBackground();
         }
 
-        // KIRO-ACCOUNT: Declare a function that takes in an Account Object, updates certain elements,
-        // and sets a variable to the id of the account so that the "Account-Auth" header is set.
+        // Accounts the user may switch between (main account first)
+        var ownedAccounts = [[${ownedAccounts}]]
+
+        // Builds the headers every Falsehoods-Service request should carry. "Account-Auth" tells the
+        // backend which Account is acting. Omitted when no account is active (not logged in).
+        function accountHeaders() {
+            return (typeof accountId !== 'undefined' && accountId) ? { "Account-Auth": accountId } : {};
+        }
+
+        // Switches the active Account: updates the profile elements and the id used for the "Account-Auth" header.
+        function switchAccount(account) {
+            if(!account || !account.id) return;
+
+            accountId = account.id;
+
+            let profilePic = document.getElementById("profile-pic");
+            if(profilePic) {
+                // The final path section of the image url is the Account id
+                let src = profilePic.src;
+                profilePic.src = src.substring(0, src.lastIndexOf('/') + 1) + account.id;
+            }
+
+            let profileName = document.getElementById("profile-name");
+            if(profileName) {
+                profileName.textContent = account.displayName;
+            }
+        }
+
+        function topBarOnAccountSelected(account) {
+            switchAccount(account);
+            hidePopup('accountsPopup');
+        }
+
+        window["accountsPopup_onAccountSelected"] = topBarOnAccountSelected;
+
+        function openAccountsPopup() {
+            let container = document.getElementById('accounts-container');
+            container.replaceChildren();
+
+            for(let account of ownedAccounts || []) {
+                let item = document.createElement("div");
+                item.className = `${elementItemSetting} element-item`;
+                item.style.cursor = "pointer";
+                item.style.margin = "2px 0";
+                if(account.id == accountId) {
+                    item.style.fontWeight = "bold";
+                }
+
+                let name = document.createElement("p");
+                name.textContent = account.displayName || account.accountHandle || account.id;
+                item.appendChild(name);
+
+                item.addEventListener("click", () => {
+                    window["accountsPopup_onAccountSelected"](account);
+                });
+                container.appendChild(item);
+            }
+
+            showPopup('accountsPopup');
+        }
 
 
 
@@ -311,13 +369,11 @@
             class="profile-section"
             onclick="toggleProfilePanel(event, false)"
         >
-        <!-- KIRO-ACCOUNT: When the User switches their account, update the profile-pic img to that of the new account (the final path section is a UUID);
-                Also, update the profile-name text to that of the new account, can be looked up via the JS list variable 
-        -->
+
             <div class="profile-img">
                 <img id="profile-pic" th:src="${profilePic}">
             </div>
-            <div class="profile-name" id="profile-name" th:text="${list.mainAccount.getDisplayName}">
+            <div class="profile-name" id="profile-name" th:text="${list.currentAccount.displayName}">
 
             </div>
         </div>
@@ -335,11 +391,13 @@
                 >
                     <p>Set Style</p>
                 </div>
-                <!--
-                    KIRO-ACCOUNT: Add Option here - create a popup that displays the available owned accounts. The popup should 
-                    intercept any Account outputed by the popup and call a function that Switches the current account be the selected account,
-
-                -->
+                <div
+                    th:if="${list != null}"
+                    th:class="${elementItemSetting} + ' element-item'"
+                    onclick="openAccountsPopup()"
+                >
+                    <p>Switch Account</p>
+                </div>
                 <hr>
                 <div
                         th:class="${elementItemSetting} + ' element-item'"
@@ -433,9 +491,11 @@
         </div>
     </div>
 
-    <!--
-        KIRO-ACCOUNT: Declare popup here, shows list of owned accounts, content should output the Account Object
-    -->
+    <div th:replace="~{fragments/popup :: popup('accountsPopup', 50, 'Switch Account', ~{::accountsBody})}">
+        <div th:ref="accountsBody" id="accounts-container" class="element-container">
+
+        </div>
+    </div>
 
     <script th:inline="javascript">
         const brandOnButton = document.getElementById("set-search-on");

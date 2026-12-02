@@ -70,9 +70,11 @@ public class FalsehoodsRouter extends BaseRouter{
         dataMap.put("credibility", userAccount == null ? BigInteger.ZERO : userAccount.getCredibility());
         //dataMap.put("isResourceEmployee", list != null && list.getMainAccount().getPermissions().contains("RESOURCE_EMPLOYEE"));
         if(list != null){
-            String profilePic = String.format("%s/Images/profile/%s", this.imageUrl, list.getMainAccount().getId());
+            String profilePic = String.format("%s/Images/profile/%s", this.imageUrl, list.getCurrentAccount().getId());
             dataMap.put("profilePic", profilePic);
         }
+
+        prepAccounts(dataMap, list);
 
         prepStyles(dataMap, list);
         return dataMap;

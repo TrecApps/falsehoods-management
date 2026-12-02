@@ -27,6 +27,7 @@
 
     <script th:inline="javascript">
         var elementItemSetting = [[${elementItemSetting}]]
+        var accountId = [[${accountId}]]
         var elementItemSettingOrig = [[${elementItemSetting}]]
 
         var elementContainerSetting = [[${elementContainerSetting}]]
@@ -192,6 +193,7 @@
                     comment: reviewComment
                 }),
                 headers: {
+                    ...accountHeaders(),
                     "Content-Type": "application/json"
                 }
             }).then(async (response) => {

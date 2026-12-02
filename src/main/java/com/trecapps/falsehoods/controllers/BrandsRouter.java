@@ -75,13 +75,15 @@ public class BrandsRouter extends BaseRouter{
         dataMap.put("notifyUrl", notifyUrl);
         dataMap.put("isResourceEmployee", list != null && list.getMainAccount().getPermissions().contains("RESOURCE_EMPLOYEE"));
         if(list != null){
-            String profilePic = String.format("%s/Images/profile/%s", this.imageUrl, list.getMainAccount().getId());
+            String profilePic = String.format("%s/Images/profile/%s", this.imageUrl, list.getCurrentAccount().getId());
             dataMap.put("profilePic", profilePic);
             UserAccount userAccount = list.getMainUserAccount();
             dataMap.put("credibility", userAccount == null ? BigInteger.ZERO : userAccount.getCredibility());
         } else {
             dataMap.put("credibility", BigInteger.ZERO);
         }
+
+        prepAccounts(dataMap, list);
 
         prepStyles(dataMap, list);
         return dataMap;

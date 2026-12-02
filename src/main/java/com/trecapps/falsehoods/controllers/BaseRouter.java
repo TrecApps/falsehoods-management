@@ -1,18 +1,24 @@
 package com.trecapps.falsehoods.controllers;
 
-import com.trecapps.falsehoods.models.FrontendData;
-import com.trecauth.common.model.AccountList;
-import com.trecauth.common.model.TrecauthAuthentication;
-import com.trecauth.common.model.UserAccount;
-import lombok.Data;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.web.reactive.function.server.ServerRequest;
-import reactor.core.publisher.Mono;
 
-import java.lang.reflect.Field;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import com.trecapps.falsehoods.models.FrontendData;
+import com.trecauth.common.model.Account;
+import com.trecauth.common.model.AccountList;
+import com.trecauth.common.model.AccountType;
+import com.trecauth.common.model.TrecauthAuthentication;
+import com.trecauth.common.model.UserAccount;
+
+import lombok.Data;
+import reactor.core.publisher.Mono;
 
 public class BaseRouter {
 
@@ -73,6 +79,31 @@ public class BaseRouter {
         } catch (NoSuchFieldException | IllegalAccessException | NullPointerException e) {
             return defaultStyle;
         }
+    }
+
+    /**
+     * Adds the active Account's id ("accountId") and the Accounts the user may switch between ("ownedAccounts")
+     */
+    void prepAccounts(Map<String, Object> dataMap, AccountList list){
+        Account current = list == null ? null : list.getCurrentAccount();
+        dataMap.put("accountId", current == null || current.getId() == null ? null : current.getId().toString());
+
+        List<Account> owned = new ArrayList<>();
+        if(list != null){
+            if(list.getMainAccount() != null) owned.add(list.getMainAccount());
+            for(Account account : list.getBrandAccounts()){
+                if(account != null && owned.stream().noneMatch(a -> a.getId() != null && a.getId().equals(account.getId())))
+                    owned.add(account);
+            }
+        }
+        dataMap.put(
+            "ownedAccounts",
+             owned
+             .stream()
+             .filter((Account account) -> {
+                AccountType accountType = account.getType();
+                return AccountType.USER.equals(accountType) || AccountType.BRAND.equals(accountType);
+             }).toList());
     }
 
     void prepStyles(Map<String, Object> dataMap, AccountList list){

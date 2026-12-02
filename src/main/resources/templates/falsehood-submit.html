@@ -27,6 +27,7 @@
         const falsehoodServiceUrl = [[${falsehoodServiceUrl}]]
 
         var elementItemSetting = [[${elementItemSetting}]]
+        var accountId = [[${accountId}]]
         var elementItemSettingOrig = [[${elementItemSetting}]]
 
         var elementContainerSetting = [[${elementContainerSetting}]]
@@ -167,6 +168,7 @@
                 method: "POST",
                 body: JSON.stringify(body),
                 headers: {
+                    ...accountHeaders(),
                     "Content-Type": "application/json"
                 }
             }).then(async (response) => {

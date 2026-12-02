@@ -30,6 +30,7 @@
     <script th:inline="javascript">
 
       var falsehood = [[${falsehood}]]
+      var accountId = [[${accountId}]]
 
       const canSubEdit = [[${canSubEdit}]]
       const canEmpEdit = [[${canEmpEdit}]]
@@ -61,6 +62,7 @@
                     field, value
                 }),
                 headers: {
+                    ...accountHeaders(),
                     "Content-Type": "application/json"
                 }
         }).then(async (response) => {
@@ -202,6 +204,7 @@
                 method: "PUT",
                 body: window['briefEditor_content'],
                 headers: {
+                    ...accountHeaders(),
                     "Content-Type": "text/plain"
                 }
             }).then(async (response) => {
@@ -232,6 +235,7 @@
                 method: "POST",
                 body: JSON.stringify(body),
                 headers: {
+                    ...accountHeaders(),
                     "Content-Type": "application/json"
                 }
             }).then(async (response) => {
@@ -397,6 +401,7 @@
                 method: "POST",
                 body: JSON.stringify(body),
                 headers: {
+                    ...accountHeaders(),
                     "Content-Type": "application/json"
                 }
             }).then(async(response) => {
@@ -431,6 +436,7 @@
                 method: "POST",
                 body: appealComment,
                 headers: {
+                    ...accountHeaders(),
                     "Content-Type": "plain/text"
                 }
             }).then(async(response) => {
@@ -450,7 +456,8 @@
             button.classList.add("button-dis");
 
             fetch(`${falsehoodServiceUrl}/Falsehood-api/submit/${falsehood.fullMetaData.id}`, {
-                method: "GET"
+                method: "GET",
+                headers: accountHeaders()
             }).then(() => window.location.reload())
             .catch(() => {
                 button.disabled = false;

@@ -26,6 +26,7 @@
 <body>
     <script th:inline="javascript">
         var elementItemSetting = [[${elementItemSetting}]]
+        var accountId = [[${accountId}]]
         var elementItemSettingOrig = [[${elementItemSetting}]]
 
         var elementContainerSetting = [[${elementContainerSetting}]]
@@ -333,6 +334,7 @@
                 method: "POST",
                 body: JSON.stringify(postObject),
                 headers: {
+                    ...accountHeaders(),
                     "Content-Type": "application/json"
                 }
             }).then(async (response) => {
