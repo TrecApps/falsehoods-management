@@ -31,6 +31,18 @@
 
         var elementContainerSetting = [[${elementContainerSetting}]]
         var elementContainerSettingOrig = [[${elementContainerSetting}]]
+
+        function reloadPage() {
+            let currentUrl = new URL(window.location.href);
+
+            // 2. Set your query parameter (adds it if missing, or updates it if already present)
+            if(accountId){
+                url.searchParams.set('accountId', accountId);
+            }
+            // 3. Navigate to the new URL, triggering a reload
+            window.location.href = url.toString();
+        }
+
     </script>
 
     <div th:replace="~{fragments/topbar :: bar}"></div>
@@ -348,7 +360,8 @@
                 let responseObj = await response.json();
 
                 let id = responseObj.id;
-                window.location = `${falsehoodServiceUrl}/Article/${id}`;
+                let accountParams = accountId ? `?=${accountId}` : '';
+                window.location = `${falsehoodServiceUrl}/Article/${id}${accountParams}`;
 
             }).catch(() => {
                 button.disabled = false;

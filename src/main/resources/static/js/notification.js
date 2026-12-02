@@ -58,7 +58,8 @@ function updateNotificationsContainerElement(){
         });
         notificationItem.addEventListener("click", () => {
             hoverOnNotification(notification, true);
-            window.location = `${falsehoodServiceUrl}/Falsehood/${notification.post.relevantId}`;
+            let accountParams = accountId ? `?=${accountId}` : '';
+            window.location = `${falsehoodServiceUrl}/Falsehood/${notification.post.relevantId}${accountParams}`;
         });
 
         notificationsContainerElement.appendChild(notificationItem);

@@ -30,7 +30,8 @@
 
         function topBarOnBrandSelected(result){
             let url =  [[${falsehoodServiceUrl}]];
-            window.location = `${url}/Article/${result.brand.id}`;
+            let accountParams = accountId ? `?=${accountId}` : '';
+            window.location = `${url}/Article/${result.brand.id}${accountParams}`;
         }
 
         window["topbar_brands_onBrandSelected"] = topBarOnBrandSelected;
@@ -41,7 +42,7 @@
             fetch(`${baseUserUrl}/Login`, {
                 method: "DELETE"
             }).then(() => {
-                window.location.reload();
+                reloadPage();
             })
         }
 
@@ -189,6 +190,17 @@
             if(profileName) {
                 profileName.textContent = account.displayName;
             }
+
+            let anchors = document.getElementsByClass("href-update");
+
+            for(let anchor of anchors) {
+                let hrefValue = anchor.href;
+
+                const url = new URL(hrefValue, document.baseURI);
+                url.searchParams.set(key, value);
+
+                anchor.href = url.toString();
+            }
         }
 
         function topBarOnAccountSelected(account) {
@@ -299,14 +311,14 @@
                     style="padding-left:5px;"
             >
                 <img src="images/Welcome-icon.png">
-                <a class="nav-link" href="Welcome">Welcome</a>
+                <a class="nav-link href-update" href="Welcome">Welcome</a>
             </li>
             <li
                     class="nav-item"
                     style="padding-left:5px;"
             >
                 <img src="images/Falsehood-icon-mob.png">
-                <a class="nav-link" href="FalsehoodSearch">Falsehoods</a>
+                <a class="nav-link href-update" href="FalsehoodSearch">Falsehoods</a>
             </li>
             <li
                     class="nav-item"
@@ -317,11 +329,11 @@
             </li>
 
             <li th:if="${isResourceEmployee}">
-                <a class="btn btn-primary nav-item" style="height: 100%" href="ArticleEdit">Create Article</a>
+                <a class="btn btn-primary nav-item href-update" style="height: 100%" href="ArticleEdit">Create Article</a>
             </li>
 
             <li th:if="${credibility >= 5}">
-                <a class="btn btn-primary nav-item" style="height: 100%" href="FalsehoodSubmit">Submit New Falsehood</a>
+                <a class="btn btn-primary nav-item href-update" style="height: 100%" href="FalsehoodSubmit">Submit New Falsehood</a>
             </li>
 
             <li>

@@ -37,6 +37,17 @@
         var elementContainerSettingOrig = [[${elementContainerSetting}]]
         var url = [[${falsehoodServiceUrl}]]
 
+        function reloadPage() {
+            let currentUrl = new URL(window.location.href);
+
+            // 2. Set your query parameter (adds it if missing, or updates it if already present)
+            if(accountId){
+                url.searchParams.set('accountId', accountId);
+            }
+            // 3. Navigate to the new URL, triggering a reload
+            window.location.href = url.toString();
+        }
+
         var searchObject = {
             culprit: null,
             target: null,
@@ -289,6 +300,7 @@
             document.getElementById("search-container").hidden = false;
             let resultHolder = document.getElementById("result-holder");
             resultHolder.replaceChildren();
+            let accountParams = accountId ? `?=${accountId}` : '';
 
             for(let result of results) {
 
@@ -297,7 +309,7 @@
                 resultParent.classList.add(elementItemSetting);
                 resultParent.addEventListener("click", () => {
 
-                    window.location = `${url}/Falsehood/${result.id}`;
+                    window.location = `${url}/Falsehood/${result.id}${accountParams}`;
 
                 });
 

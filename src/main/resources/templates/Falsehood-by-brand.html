@@ -34,6 +34,17 @@
         var elementContainerSettingOrig = [[${elementContainerSetting}]]
 
         const falsehoodCountTable = [[${falsehoodCountTable}]]
+
+        function reloadPage() {
+            let currentUrl = new URL(window.location.href);
+
+            // 2. Set your query parameter (adds it if missing, or updates it if already present)
+            if(accountId){
+                url.searchParams.set('accountId', accountId);
+            }
+            // 3. Navigate to the new URL, triggering a reload
+            window.location.href = url.toString();
+        }
     </script>
 
     <div th:replace="~{fragments/topbar :: bar}"></div>
@@ -158,12 +169,14 @@
         let resultHolder = document.getElementById("result-holder");
         resultHolder.replaceChildren();
 
+        let accountParams = accountId ? `?=${accountId}` : '';
+
         for (let result of results) {
             let resultParent = document.createElement("div");
             resultParent.classList.add("element-item");
             resultParent.classList.add(elementItemSetting);
             resultParent.addEventListener("click", () => {
-                window.location = `${falsehoodServiceUrl}/Falsehood/${result.id}`;
+                window.location = `${falsehoodServiceUrl}/Falsehood/${result.id}${accountParams}`;
             });
             resultHolder.appendChild(resultParent);
 
